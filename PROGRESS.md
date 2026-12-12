@@ -48,7 +48,10 @@ Hardware inspection is complete. The project environment uses native Python 3.15
 ## Next steps
 
 1. Define the SQLite analysis record contract (article content hash, selected evidence and provenance, selection note, model, prompt/schema version, result, status, and bounded retry behavior). Decide which evidence fields belong on `articles` versus `analyses` before persisting model results.
-2. Add feed parsing fixtures and per-source failure isolation before expanding the source list.
+2. Build a minimal web entry point and container image before configuring Fly.io; keep Fly summarization disabled until inference placement is explicitly decided.
+
+- Inspected the HomeBrain deployment pattern: slim Python Docker image, application server bound on `0.0.0.0`, Fly HTTPS, and SQLite on a persistent `/data` volume. Do not copy its port or machine size without measuring Frontier Pulse. The HomeBrain checkout has pre-existing staged deletions and untracked replacements; it was inspected read-only.
+- Updated this README with the proposed Docker/Fly target and local-Ollama boundary. Added a PR template and branch/PR workflow. Docker is not installed, and the existing Fly CLI is Intel-only. Installed native GitHub CLI 2.107.0, but its saved GitHub token is invalid; PR creation requires re-authentication. No deployment has been attempted.
 
 ## Learning journal
 
@@ -64,4 +67,4 @@ Ingestion baseline: HTTPX raised `HTTPStatusError` for a synthetic 503. Separate
 
 SQLite batch behavior: each call to `store_entries()` is one transaction. If a database constraint fails, SQLite rolls the batch back; URL conflicts are explicitly skipped. The CLI reports found, inserted, and skipped counts.
 
-AI boundary baseline: Ollama serves both `llama3.2:3b` and `qwen3.8:27b-q4_K_M` locally. The summarizer defaults to Llama 3.2 3B, disables tools, caps input at 4,000 characters and context at 4,096 tokens, requests structured JSON, and rejects evidence quotes absent from the supplied excerpt. Qwen3.8 remains available via `summarize(..., model="qwen3.8:27b-q4_K_M")`; its first synthetic smoke check took 91.13 seconds versus 3.44 seconds for Llama on the same excerpt. A real public article excerpt was summarized in 3.39 seconds, but manual review caught a false causal attribution when an unrelated traffic-growth metric was included. Prompt v2 explicitly guards against this; exact quote checks are not a substitute for factual evaluation. The catalog's newer Qwen4 35B variant is about 37 GB and does not fit this 24 GB machine. These few requests are not a quality benchmark.
+AI boundary baseline: Ollama serves both `llama3.2:3b` and `qwen3.8:27b-q4_K_M` locally. The summarizer defaults to Llama 3.2 3B, disables tools, caps input at 4,000 characters and context at 4,096 tokens, requests structured JSON, and rejects evidence quotes absent from the supplied excerpt. Qwen3.8 remains available via `summarize(..., model="qwen3.8:27b-q4_K_M")`; its first synthetic smoke check took 91.13 seconds versus 3.44 seconds for Llama on the same excerpt. A real public article excerpt exposed false causal attribution when an unrelated traffic-growth metric was included. Prompt v3 explicitly guards against this and generic uncertainty, but a later live summary still invented a generic caveat. Section-based evidence selection is now implemented; exact quotes and valid structure still do not replace factual review. The catalog's newer Qwen4 35B variant is about 37 GB and does not fit this 24 GB machine. These few requests are not a quality benchmark.
