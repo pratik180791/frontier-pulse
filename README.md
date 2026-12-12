@@ -40,15 +40,21 @@ then, keep local inference local or leave deployed summarization disabled.
 
 ## Development and pull requests
 
-Work on one logical change per branch and PR:
+Track MVP work in [GitHub Issues](https://github.com/pratik180791/frontier-pulse/issues),
+grouped under the **Local MVP** and **Fly.io draft deployment** milestones. Keep
+each issue small enough to have independently verifiable acceptance criteria.
 
-1. Start from an up-to-date `main` branch.
-2. Create a scoped branch, such as `feat/article-analysis-storage` or
-   `fix/feed-timeout`.
+Work on one issue, branch, and PR at a time:
+
+1. Pick the next unblocked issue in milestone order and start from an up-to-date
+   `main` branch.
+2. Create a scoped branch that references the issue, such as
+   `feat/7-persist-article-evidence` or `fix/NN-feed-timeout`.
 3. Make focused changes and add or update tests.
 4. Run `uv run --locked pytest -q` and any relevant smoke checks.
-5. Open a PR with the problem, implementation summary, test evidence, risks,
-   and follow-up work. Keep unrelated work out of the PR.
+5. Open a PR that references and closes its issue, with the problem,
+   implementation summary, test evidence, risks, and follow-up work. Keep
+   unrelated work out of the PR.
 6. Merge only after review and passing checks. Deploy separately from `main`.
 
 Do not include secrets, local databases, model artifacts, or private data in a
